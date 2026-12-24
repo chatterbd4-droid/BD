@@ -1,55 +1,139 @@
 <!doctype html>
-<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BD CHATTER — User</title>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BD CHATTER</title>
 <style>
-:root{font-family:Inter,system-ui,Arial,sans-serif;color:#172033;background:#f4f7fb}*{box-sizing:border-box}body{margin:0}header{background:#102b46;color:white;padding:16px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px}header strong{font-size:20px;letter-spacing:.3px}.wrap{max-width:1120px;margin:24px auto;padding:0 16px}.panel{background:white;border:1px solid #e2e8f0;border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 5px 22px #132c4610}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.stack{display:flex;flex-direction:column;gap:10px}input,textarea,select{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;background:white}textarea{min-height:80px}button{border:0;border-radius:10px;background:#146c59;color:white;padding:10px 14px;font:inherit;font-weight:650;cursor:pointer}button.secondary{background:#e8eef5;color:#20344a}button.danger{background:#b42318}button:disabled{opacity:.5;cursor:not-allowed}.muted{color:#64748b;font-size:13px}.hidden{display:none!important}.item{padding:11px;border:1px solid #e5eaf0;border-radius:10px;margin:7px 0;display:flex;justify-content:space-between;gap:10px;align-items:center}.tag{font-size:12px;border-radius:99px;padding:4px 8px;background:#e8f3ef;color:#12604d}.status{padding:10px 12px;border-radius:10px;background:#eef4fb;color:#26445e;margin:10px 0}.chatlog{height:310px;overflow:auto;border:1px solid #e2e8f0;border-radius:12px;padding:12px;background:#f9fbfd}.bubble{padding:9px 12px;border-radius:12px;background:#e7f3ee;margin:7px 0;max-width:85%;overflow-wrap:anywhere}.bubble.mine{margin-left:auto;background:#dceafe}.bubble small{display:block;color:#64748b;margin-top:3px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}h2{margin:0 0 12px}h3{margin:5px 0}.foot{font-size:12px;color:#64748b;margin:20px 0}@media(max-width:600px){header{padding:13px}.wrap{margin:14px auto}.panel{padding:14px}}
-</style></head><body>
-<header><strong>💬 BD CHATTER</strong><span id="who" class="muted" style="color:#c9d8e8">User Workspace</span></header>
-<main class="wrap">
-<section id="authBox" class="panel">
-<h2>স্বাগতম BD CHATTER-এ</h2><p class="muted">Email দিয়ে অ্যাকাউন্ট তৈরি অথবা লগইন করুন।</p>
-<div class="grid"><div class="stack"><label>Email<input id="email" type="email" autocomplete="email"></label><label>Password<input id="password" type="password" autocomplete="current-password"></label><label>আপনার নাম<input id="displayName" placeholder="নাম (নতুন অ্যাকাউন্টের জন্য)"></label><div class="row"><button id="login">লগইন</button><button id="register" class="secondary">রেজিস্ট্রেশন</button></div></div><div class="status">নিরাপত্তা: প্রথম Super Admin-এর UID Firebase Console/বিশ্বস্ত প্রশাসনিক পদ্ধতিতে আগে seed করতে হবে। অ্যাপ থেকে নিজেকে Admin বানানো যাবে না।</div></div>
-</section>
-<section id="appBox" class="hidden">
-<div class="panel row" style="justify-content:space-between"><div><h2 id="hello">আমার অ্যাকাউন্ট</h2><div id="role" class="muted"></div></div><button id="logout" class="secondary">লগআউট</button></div>
-<div class="grid">
-<section class="panel stack"><h3>প্রোফাইল</h3><input id="profileName" placeholder="নাম"><textarea id="bio" placeholder="নিজের সম্পর্কে"></textarea><button id="saveProfile">প্রোফাইল সংরক্ষণ</button></section>
-<section class="panel stack"><h3>ব্যবহারকারী খুঁজুন</h3><p class="muted">ইমেইল/UID জানলে UID দিয়ে চ্যাট শুরু করুন।</p><input id="targetUid" placeholder="অন্য ব্যবহারকারীর UID"><button id="startChat">ব্যক্তিগত টেক্সট চ্যাট</button><p class="muted">ব্যক্তিগত কল/ভিডিও কল নেই।</p></section>
-</div>
-<div class="grid">
-<section class="panel stack"><h3>আমার গ্রুপ</h3><input id="groupName" placeholder="নতুন গ্রুপের নাম"><button id="createGroup">গ্রুপ তৈরি</button><div id="groups"></div></section>
-<section class="panel stack"><h3>গ্রুপে সদস্য যোগ</h3><input id="memberGroupId" placeholder="Group ID"><input id="memberUid" placeholder="সদস্যের UID"><button id="addMember" class="secondary">সদস্য যোগ</button><p class="muted">গ্রুপের অনুমতি ও Rules অনুযায়ী কাজ করবে।</p></section>
-</div>
-<section class="panel"><h3 id="roomTitle">চ্যাট নির্বাচন করুন</h3><div id="roomMeta" class="muted"></div><div id="chatlog" class="chatlog"></div><div class="row" style="margin-top:10px"><input id="messageText" placeholder="মেসেজ লিখুন…" style="flex:1"><button id="sendMessage">পাঠান</button></div><div class="row" style="margin-top:10px"><button id="voiceCall" class="secondary" disabled>🎙️ গ্রুপ ভয়েস কল খুলুন</button><button id="report" class="secondary" disabled>রিপোর্ট করুন</button></div><p class="muted">গ্রুপ ভয়েস কলের জন্য Jitsi Meet-এর পাবলিক রুম খোলা হবে। এটি Firebase-এর বাইরে তৃতীয়-পক্ষের সেবা; room-link যাঁর কাছে থাকবে তিনি যোগ দিতে পারেন। সংবেদনশীল/প্রাইভেট কলের নিশ্চয়তা নয়।</p></section>
-</section>
-<div id="notice" class="status">Firebase সংযোগের জন্য নিচের CONFIG-এ আপনার Web App config বসান। Emulator mode চালু থাকলে Emulator ঠিকানা দিন।</div>
-<p class="foot">BD CHATTER User · Prototype build. Firebase config ছাড়া Authentication/Database অপারেশন চালু হবে না।</p>
-</main>
+:root{font-family:system-ui,"Noto Sans Bengali",sans-serif;color:#172033;background:#f2f5f9}*{box-sizing:border-box}body{margin:0}.wrap{max-width:980px;margin:auto;padding:16px}.top{background:#075e54;color:white;padding:18px;border-radius:16px;display:flex;justify-content:space-between;align-items:center;gap:8px}.card{background:white;border-radius:14px;padding:16px;margin-top:14px;box-shadow:0 3px 14px #1720330c}.row{display:flex;gap:8px;flex-wrap:wrap}input,button,textarea{font:inherit;border:1px solid #d7deea;border-radius:10px;padding:11px}input,textarea{flex:1;min-width:150px}button{background:#087e70;color:white;border:0;cursor:pointer}button.secondary{background:#e8eef4;color:#172033}button.danger{background:#b42318}.hidden{display:none}.tabs{display:flex;gap:8px;flex-wrap:wrap}.messages{height:310px;overflow:auto;background:#f7f9fc;border-radius:12px;padding:10px;margin:10px 0}.msg{padding:8px 10px;background:white;border-radius:10px;margin:7px 0;max-width:85%;overflow-wrap:anywhere}.msg.mine{background:#dcf8c6;margin-left:auto}.msg .rep{float:right;background:none;color:#98a2b3;padding:0 4px;border:0;font-size:12px}.muted{color:#667085;font-size:13px}.status{font-size:13px;color:#667085}.list button{display:block;width:100%;text-align:left;margin:6px 0;background:#eef6f4;color:#123}.warn{background:#fff6e5;padding:10px;border-radius:10px;font-size:13px}
+</style></head><body><div class="wrap"><header class="top"><div><b>BD CHATTER</b><div class="muted" style="color:#d6f5ee">Connect with your people</div></div><span id="who">অতিথি</span></header>
+
+<section id="auth" class="card"><h3>লগইন / অ্যাকাউন্ট তৈরি</h3><div class="row"><input id="email" type="email" placeholder="ইমেইল" autocomplete="email"><input id="password" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" autocomplete="current-password"></div><div class="row" style="margin-top:8px"><input id="displayName" placeholder="আপনার নাম (নতুন অ্যাকাউন্টে)" maxlength="50"><button id="signup">অ্যাকাউন্ট তৈরি</button><button id="login">লগইন</button></div><p id="authMsg" class="status"></p></section>
+
+<section id="verify" class="card hidden"><h3>ইমেইল যাচাই করুন</h3><p>আমরা <b id="verifyEmail"></b> ঠিকানায় একটি যাচাই-লিংক পাঠিয়েছি। লিংকে ক্লিক করার পর নিচের বাটন চাপুন। (স্প্যাম ফোল্ডারও দেখুন।)</p><div class="row"><button id="verifiedBtn">আমি যাচাই করেছি</button><button id="resendBtn" class="secondary">আবার পাঠান</button><button id="verifyLogout" class="secondary">লগআউট</button></div><p id="verifyMsg" class="status"></p></section>
+
+<main id="app" class="hidden"><section class="card"><div class="row"><button class="secondary" id="refresh">রিফ্রেশ</button><button class="secondary" id="logout">লগআউট</button></div><div class="tabs" style="margin-top:12px"><button data-tab="people">ব্যক্তিগত চ্যাট</button><button data-tab="groups">গ্রুপ চ্যাট</button></div></section>
+
+<section id="people" class="card"><h3>ব্যক্তিগত টেক্সট চ্যাট</h3><p class="muted">অন্য যাচাইকৃত সদস্যের ইমেইল লিখে চ্যাট শুরু করুন।</p><div class="row"><input id="personEmail" type="email" placeholder="সদস্যের ইমেইল"><button id="startPrivate">চ্যাট খুলুন</button></div><div id="privateArea" class="hidden"><h4 id="privateTitle"></h4><div id="privateMessages" class="messages"></div><div class="row"><input id="privateText" placeholder="মেসেজ লিখুন" maxlength="4000"><button id="sendPrivate">পাঠান</button></div></div></section>
+
+<section id="groups" class="card hidden"><h3>গ্রুপ চ্যাট</h3><div class="row"><input id="groupName" placeholder="নতুন গ্রুপের নাম" maxlength="100"><button id="createGroup">গ্রুপ তৈরি</button></div><p class="muted">গ্রুপে যোগ দিতে হলে গ্রুপের মালিককে আপনার ইমেইল দিন; তিনি আপনাকে যোগ করবেন।</p><div id="groupList" class="list"></div>
+<div id="groupArea" class="hidden"><h4 id="groupTitle"></h4><div id="groupMessages" class="messages"></div><div class="row"><input id="groupText" placeholder="গ্রুপে মেসেজ লিখুন" maxlength="4000"><button id="sendGroup">পাঠান</button></div>
+<div id="ownerTools" class="row hidden" style="margin-top:8px"><input id="addMemberEmail" type="email" placeholder="সদস্যের ইমেইল"><button id="addMember" class="secondary">সদস্য যোগ করুন</button></div>
+<div class="row" style="margin-top:8px"><button id="voiceCall">গ্রুপ ভয়েস কল</button><button id="inviteCopy" class="secondary">গ্রুপ ID কপি</button></div><p class="warn">ভয়েস কলটি Jitsi Meet-এর বাহ্যিক সার্ভিসে খোলে। এটি এই Firebase প্রকল্পের নিজস্ব কল সার্ভার নয়; রুম লিংক পাওয়া ব্যক্তি যোগ দিতে পারে। ভিডিও বন্ধ রেখে ভয়েস মোড চালু করার চেষ্টা করা হয়।</p></div></section>
+</main></div>
+
 <script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,sendEmailVerification} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import {getDatabase,ref,set,get,push,update,onValue,query,limitToLast,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js';
+const firebaseConfig={apiKey:'AIzaSyAUAz9Z8fewaN5nidFqs_apwbgnirR_5Ko',authDomain:'bd-cheatre.firebaseapp.com',databaseURL:'https://bd-cheatre-default-rtdb.asia-southeast1.firebasedatabase.app',projectId:'bd-cheatre',storageBucket:'bd-cheatre.firebasestorage.app',messagingSenderId:'944391183229',appId:'1:944391183229:web:ce13f363b7c23cf0780a14',measurementId:'G-F05C3V7SKE'};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app);
+const B='bdChatter/';
+let me=null,profile=null,activePrivate=null,activeGroup=null,stopPrivate=null,stopGroup=null,pendingName='';
+const cache={private:[],group:[]};
+const $=id=>document.getElementById(id);
+const emailKey=e=>e.trim().toLowerCase().replaceAll('.',',');
+const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const say=(id,m)=>{$(id).textContent=m};
+function show(which){for(const s of ['auth','verify','app'])$(s).classList.toggle('hidden',s!==which)}
 
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import { getDatabase, ref, set, get, push, update, onValue, query, limitToLast, remove } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js';
+async function blocked(uid){return (await get(ref(db,B+'users/'+uid+'/banned'))).val()===true}
+async function ensureProfile(user){
+  const p=ref(db,B+'users/'+user.uid),old=(await get(p)).val();
+  const name=(pendingName||old?.displayName||user.email.split('@')[0]).slice(0,50);
+  if(!old)await set(p,{email:user.email.toLowerCase(),displayName:name,createdAt:serverTimestamp()});
+  else if(pendingName&&old.displayName!==name)await update(p,{displayName:name});
+  pendingName='';
+  if(user.emailVerified){await user.getIdToken(true);await set(ref(db,B+'emailIndex/'+emailKey(user.email)),user.uid)}
+  return (await get(p)).val();
+}
 
-const CONFIG = { apiKey:"PASTE_WEB_API_KEY", authDomain:"PASTE_PROJECT.firebaseapp.com", databaseURL:"https://PASTE_PROJECT-default-rtdb.firebaseio.com", projectId:"PASTE_PROJECT", appId:"PASTE_APP_ID" };
-const USE_EMULATOR = false; // Local test: true হলে localhost Emulator ব্যবহার করুন
-const $=id=>document.getElementById(id); let app,auth,db,me=null,active={kind:null,id:null},stopMessages=null,profile={};
-const say=t=>{ $('notice').textContent=t; };
-function readyConfig(){return CONFIG.apiKey!=="PASTE_WEB_API_KEY" && CONFIG.projectId!=="PASTE_PROJECT";}
-function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function chatId(a,b){return [a,b].sort().join('_');}
-async function init(){if(!readyConfig()){say("প্রথমে HTML ফাইলের CONFIG-এ Firebase Web App config বসান।");return;} app=initializeApp(CONFIG);auth=getAuth(app);db=getDatabase(app);if(USE_EMULATOR){const {connectAuthEmulator}=await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js');const {connectDatabaseEmulator}=await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js');connectAuthEmulator(auth,'http://127.0.0.1:9099');connectDatabaseEmulator(db,'127.0.0.1',9000);} onAuthStateChanged(auth,async u=>{me=u;if(u){ $('authBox').classList.add('hidden');$('appBox').classList.remove('hidden');await loadProfile();loadGroups();$('who').textContent=u.email;}else{ $('authBox').classList.remove('hidden');$('appBox').classList.add('hidden');$('who').textContent='User Workspace';}});}
-$('login').onclick=async()=>{try{await signInWithEmailAndPassword(auth,$('email').value,$('password').value);say('লগইন সফল।');}catch(e){say(e.message);}};
-$('register').onclick=async()=>{try{const c=await createUserWithEmailAndPassword(auth,$('email').value,$('password').value);const name=$('displayName').value.trim()||'New User';await set(ref(db,'bdChatter/users/'+c.user.uid),{uid:c.user.uid,name,bio:'',createdAt:Date.now()});say('অ্যাকাউন্ট তৈরি হয়েছে। আপনার UID: '+c.user.uid);}catch(e){say(e.message);}};
-$('logout').onclick=()=>signOut(auth);
-async function loadProfile(){const s=await get(ref(db,'bdChatter/users/'+me.uid));profile=s.val()||{uid:me.uid,name:me.email};$('hello').textContent=profile.name||me.email;$('profileName').value=profile.name||'';$('bio').value=profile.bio||'';const r=await get(ref(db,'bdChatter/roles/'+me.uid));$('role').textContent='Role: '+(r.val()||'member')+' · UID: '+me.uid;}
-$('saveProfile').onclick=async()=>{try{await update(ref(db,'bdChatter/users/'+me.uid),{name:$('profileName').value.trim(),bio:$('bio').value.trim()});say('প্রোফাইল সংরক্ষিত।');await loadProfile();}catch(e){say('সংরক্ষণ হয়নি: '+e.message);}};
-$('startChat').onclick=async()=>{const other=$('targetUid').value.trim();if(!other||other===me.uid)return say('অন্য ব্যবহারকারীর UID দিন।');const id=chatId(me.uid,other),r=ref(db,'bdChatter/privateChats/'+id);try{const s=await get(r);if(!s.exists())await set(r,{participants:{[me.uid]:true,[other]:true},createdBy:me.uid,createdAt:Date.now()});openRoom('private',id,'ব্যক্তিগত চ্যাট');}catch(e){say('চ্যাট খোলা যায়নি: '+e.message);}};
-$('createGroup').onclick=async()=>{const name=$('groupName').value.trim();if(!name)return;const r=push(ref(db,'bdChatter/groups'));try{await set(r,{info:{name,owner:me.uid,createdAt:Date.now(),banned:false},members:{[me.uid]:'admin'}});say('গ্রুপ তৈরি হয়েছে: '+r.key);$('groupName').value='';loadGroups();}catch(e){say('গ্রুপ তৈরি হয়নি: '+e.message);}};
-$('addMember').onclick=async()=>{const gid=$('memberGroupId').value.trim(),uid=$('memberUid').value.trim();if(!gid||!uid)return;try{await set(ref(db,'bdChatter/groups/'+gid+'/members/'+uid),'member');say('সদস্য যোগের অনুরোধ সম্পন্ন।');}catch(e){say('সদস্য যোগ হয়নি: '+e.message);}};
-function loadGroups(){onValue(ref(db,'bdChatter/groupMemberships/'+me.uid),async s=>{const ids=Object.keys(s.val()||{});$('groups').innerHTML='';for(const id of ids){const gs=await get(ref(db,'bdChatter/groups/'+id));const g=gs.val();if(g){const d=document.createElement('div');d.className='item';d.innerHTML='<span>'+safe(g.info?.name||'Group')+'<small class="muted"> '+id+'</small></span><button class="secondary">খুলুন</button>';d.querySelector('button').onclick=()=>openRoom('group',id,g.info?.name||'Group');$('groups').appendChild(d);}}});}
-function openRoom(kind,id,name){active={kind,id}; $('roomTitle').textContent=name;$('roomMeta').textContent=kind==='group'?'গ্রুপ · '+id:'ব্যক্তিগত চ্যাট · '+id;$('voiceCall').disabled=kind!=='group';$('report').disabled=false;if(stopMessages)stopMessages();const path=kind==='group'?'bdChatter/groupMessages/'+id:'bdChatter/privateChats/'+id+'/messages';stopMessages=onValue(query(ref(db,path),limitToLast(100)),s=>{const vals=s.val()||{};$('chatlog').innerHTML='';Object.entries(vals).forEach(([k,m])=>{const d=document.createElement('div');d.className='bubble'+(m.senderId===me.uid?' mine':'');d.innerHTML=safe(m.text)+'<small>'+safe(m.senderId)+' · '+new Date(m.timestamp||Date.now()).toLocaleString()+'</small>';$('chatlog').appendChild(d);});$('chatlog').scrollTop=$('chatlog').scrollHeight;});}
-$('sendMessage').onclick=async()=>{if(!active.id)return say('আগে চ্যাট/গ্রুপ খুলুন।');const text=$('messageText').value.trim();if(!text)return;const path=active.kind==='group'?'bdChatter/groupMessages/'+active.id:'bdChatter/privateChats/'+active.id+'/messages';try{await set(push(ref(db,path)),{senderId:me.uid,text,type:'text',timestamp:Date.now()});$('messageText').value='';}catch(e){say('মেসেজ পাঠানো যায়নি: '+e.message);}};
-$('voiceCall').onclick=()=>{if(active.kind!=='group')return;const room='BDCHATTER_GROUP_'+active.id.replace(/[^a-zA-Z0-9_-]/g,'');window.open('https://meet.jit.si/'+encodeURIComponent(room),'_blank','noopener');say('Jitsi গ্রুপ ভয়েস রুম খোলা হয়েছে। এটি তৃতীয়-পক্ষের সেবা; সদস্য-নিয়ন্ত্রণের নিশ্চয়তা Firebase Rules দেয় না।');};
-$('report').onclick=async()=>{if(!active.id)return;const reason=prompt('রিপোর্টের কারণ লিখুন (সর্বোচ্চ 300 অক্ষর):');if(!reason)return;try{const r=push(ref(db,'bdChatter/reports'));await set(r,{reporterUid:me.uid,targetKind:active.kind==='group'?'group':'message',targetId:active.id,reason:reason.slice(0,300),status:'open',timestamp:Date.now()});say('রিপোর্ট জমা হয়েছে।');}catch(e){say('রিপোর্ট জমা হয়নি: '+e.message);}};
-init();
+$('signup').onclick=async()=>{try{
+  pendingName=$('displayName').value.trim();
+  const c=await createUserWithEmailAndPassword(auth,$('email').value.trim(),$('password').value);
+  await sendEmailVerification(c.user);
+}catch(e){pendingName='';say('authMsg',e.message)}};
+$('login').onclick=async()=>{try{await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value)}catch(e){say('authMsg',e.message)}};
+$('logout').onclick=()=>signOut(auth);$('verifyLogout').onclick=()=>signOut(auth);
+$('refresh').onclick=()=>loadGroups();
+$('resendBtn').onclick=async()=>{try{await sendEmailVerification(auth.currentUser);say('verifyMsg','যাচাই-লিংক আবার পাঠানো হয়েছে।')}catch(e){say('verifyMsg',e.message)}};
+$('verifiedBtn').onclick=async()=>{try{await auth.currentUser.reload();if(!auth.currentUser.emailVerified){say('verifyMsg','এখনো যাচাই হয়নি।');return}await enter(auth.currentUser)}catch(e){say('verifyMsg',e.message)}};
+
+async function enter(user){
+  if(await blocked(user.uid)){await signOut(auth);say('authMsg','এই অ্যাকাউন্টটি নিষিদ্ধ।');return}
+  profile=await ensureProfile(user);
+  $('who').textContent=profile.displayName||user.email;
+  if(!user.emailVerified){$('verifyEmail').textContent=user.email;say('verifyMsg','');show('verify');return}
+  show('app');await loadGroups();
+}
+onAuthStateChanged(auth,async user=>{
+  me=user;
+  if(!user){profile=null;show('auth');$('who').textContent='অতিথি';return}
+  try{await enter(user)}catch(e){say('authMsg','ডাটাবেস অনুমতি/রুলস সমস্যা: '+e.message)}
+});
+
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{['people','groups'].forEach(x=>$(x).classList.toggle('hidden',x!==b.dataset.tab))});
+
+function watchMessages(kind,id,target){
+  const path=query(ref(db,B+(kind==='private'?'privateChats':'groups')+'/'+id+'/messages'),limitToLast(200));
+  if(kind==='private'&&stopPrivate)stopPrivate();if(kind==='group'&&stopGroup)stopGroup();
+  const unsub=onValue(path,s=>{
+    const vals=[];s.forEach(c=>{vals.push({key:c.key,...c.val()})});cache[kind]=vals;
+    $(target).innerHTML=vals.map((m,i)=>`<div class="msg${m.senderUid===me.uid?' mine':''}"><button class="rep" title="রিপোর্ট" data-k="${kind}" data-i="${i}">⚑</button><b>${safe(m.senderName||m.senderUid)}</b><div>${safe(m.text)}</div><small class="muted">${m.createdAt?new Date(m.createdAt).toLocaleString():'…'}</small></div>`).join('');
+    $(target).scrollTop=$(target).scrollHeight;
+  },e=>say('authMsg',e.message));
+  if(kind==='private')stopPrivate=unsub;else stopGroup=unsub;
+}
+for(const t of ['privateMessages','groupMessages'])$(t).addEventListener('click',async e=>{
+  const b=e.target.closest('.rep');if(!b)return;
+  const kind=b.dataset.k,m=cache[kind][+b.dataset.i],chat=kind==='private'?activePrivate:activeGroup;
+  if(!m||!chat)return;const d=prompt('রিপোর্টের কারণ লিখুন');if(!d||!d.trim())return;
+  try{await push(ref(db,B+'reports'),{reporterUid:me.uid,type:'message',chatType:kind,chatId:chat.id,messageKey:m.key,offenderUid:m.senderUid,snapshot:String(m.text).slice(0,1000),details:d.trim().slice(0,1000),status:'open',createdAt:serverTimestamp()});alert('রিপোর্ট পাঠানো হয়েছে।')}catch(err){alert('রিপোর্ট পাঠানো যায়নি: '+err.message)}
+});
+
+async function lookupUid(email){
+  const uid=(await get(ref(db,B+'emailIndex/'+emailKey(email)))).val();
+  if(!uid)throw Error('এই ইমেইল দিয়ে কোনো যাচাইকৃত সদস্য পাওয়া যায়নি।');return uid;
+}
+$('startPrivate').onclick=async()=>{try{
+  const email=$('personEmail').value.trim().toLowerCase();
+  if(!email||email===me.email.toLowerCase())throw Error('অন্য সদস্যের ইমেইল দিন।');
+  const uid=await lookupUid(email),chatId=[me.uid,uid].sort().join('_'),cr=ref(db,B+'privateChats/'+chatId);
+  if(!(await get(cr)).exists())await set(cr,{members:{[me.uid]:true,[uid]:true},createdAt:serverTimestamp()});
+  activePrivate={id:chatId,other:email};$('privateArea').classList.remove('hidden');$('privateTitle').textContent=email;watchMessages('private',chatId,'privateMessages');
+}catch(e){alert(e.message)}};
+async function sendMsg(kind,root,active,input){
+  const text=$(input).value.trim();if(!active||!text)return;
+  try{await push(ref(db,B+root+'/'+active.id+'/messages'),{senderUid:me.uid,senderName:profile.displayName,text,createdAt:serverTimestamp()});$(input).value=''}catch(e){alert('মেসেজ পাঠানো যায়নি: '+e.message)}
+}
+$('sendPrivate').onclick=()=>sendMsg('private','privateChats',activePrivate,'privateText');
+$('sendGroup').onclick=()=>sendMsg('group','groups',activeGroup,'groupText');
+$('privateText').onkeydown=e=>{if(e.key==='Enter')$('sendPrivate').click()};
+$('groupText').onkeydown=e=>{if(e.key==='Enter')$('sendGroup').click()};
+
+async function loadGroups(){
+  if(!me)return;const box=$('groupList');box.innerHTML='';
+  const ids=Object.keys((await get(ref(db,B+'userGroups/'+me.uid))).val()||{});
+  for(const id of ids){
+    try{
+      const s=await get(ref(db,B+'groups/'+id));if(!s.exists())throw 0;
+      const g=s.val(),b=document.createElement('button');b.textContent=(g.name||'গ্রুপ');b.onclick=()=>openGroup(id,g);box.appendChild(b);
+    }catch{try{await set(ref(db,B+'userGroups/'+me.uid+'/'+id),null)}catch{}}
+  }
+  if(!box.children.length)box.textContent='আপনি এখনো কোনো গ্রুপের সদস্য নন।';
+}
+function openGroup(id,g){
+  activeGroup={id,...g};$('groupArea').classList.remove('hidden');$('groupTitle').textContent=g.name||'গ্রুপ';
+  $('ownerTools').classList.toggle('hidden',g.ownerUid!==me.uid);watchMessages('group',id,'groupMessages');
+}
+$('createGroup').onclick=async()=>{try{
+  const name=$('groupName').value.trim();if(!name)throw Error('গ্রুপের নাম লিখুন।');
+  const id=push(ref(db,B+'groups')).key;
+  await update(ref(db),{[B+'groups/'+id]:{name,ownerUid:me.uid,members:{[me.uid]:true},createdAt:serverTimestamp()},[B+'userGroups/'+me.uid+'/'+id]:true});
+  $('groupName').value='';await loadGroups();
+}catch(e){alert('গ্রুপ তৈরি হয়নি: '+e.message)}};
+$('addMember').onclick=async()=>{try{
+  if(!activeGroup||activeGroup.ownerUid!==me.uid)throw Error('শুধু গ্রুপের মালিক সদস্য যোগ করতে পারেন।');
+  const uid=await lookupUid($('addMemberEmail').value);
+  await update(ref(db),{[B+'groups/'+activeGroup.id+'/members/'+uid]:true,[B+'userGroups/'+uid+'/'+activeGroup.id]:true});
+  $('addMemberEmail').value='';alert('সদস্য যোগ হয়েছে।');
+}catch(e){alert(e.message)}};
+$('voiceCall').onclick=()=>{if(!activeGroup)return;const room='BDCHATTER-'+activeGroup.id.replace(/[^a-zA-Z0-9_-]/g,'');window.open('https://meet.jit.si/'+encodeURIComponent(room)+'#config.startWithVideoMuted=true&config.startWithAudioMuted=false&config.disableDeepLinking=true','_blank','noopener')};
+$('inviteCopy').onclick=async()=>{if(activeGroup)try{await navigator.clipboard.writeText(activeGroup.id);alert('গ্রুপ ID কপি হয়েছে')}catch{alert('গ্রুপ ID: '+activeGroup.id)}};
 </script></body></html>
