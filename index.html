@@ -25,7 +25,7 @@ import {getDatabase,ref,set,get,push,update,onValue,query,limitToLast,serverTime
 const firebaseConfig={apiKey:'AIzaSyAUAz9Z8fewaN5nidFqs_apwbgnirR_5Ko',authDomain:'bd-cheatre.firebaseapp.com',databaseURL:'https://bd-cheatre-default-rtdb.asia-southeast1.firebasedatabase.app',projectId:'bd-cheatre',storageBucket:'bd-cheatre.firebasestorage.app',messagingSenderId:'944391183229',appId:'1:944391183229:web:ce13f363b7c23cf0780a14',measurementId:'G-F05C3V7SKE'};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app);
 const B='bdChatter/';
-let me=null,profile=null,activePrivate=null,activeGroup=null,stopPrivate=null,stopGroup=null,pendingName='';
+let step='',me=null,profile=null,activePrivate=null,activeGroup=null,stopPrivate=null,stopGroup=null,pendingName='';
 const cache={private:[],group:[]};
 const $=id=>document.getElementById(id);
 const emailKey=e=>e.trim().toLowerCase().replaceAll('.',',');
@@ -33,14 +33,14 @@ const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'
 const say=(id,m)=>{$(id).textContent=m};
 function show(which){for(const s of ['auth','verify','app'])$(s).classList.toggle('hidden',s!==which)}
 
-async function blocked(uid){return (await get(ref(db,B+'users/'+uid+'/banned'))).val()===true}
+async function blocked(uid){step='ban-check: users/'+uid+'/banned';return (await get(ref(db,B+'users/'+uid+'/banned'))).val()===true}
 async function ensureProfile(user){
-  const p=ref(db,B+'users/'+user.uid),old=(await get(p)).val();
+  step='profile-read: users/'+user.uid;const p=ref(db,B+'users/'+user.uid),old=(await get(p)).val();
   const name=(pendingName||old?.displayName||user.email.split('@')[0]).slice(0,50);
-  if(!old)await set(p,{email:user.email.toLowerCase(),displayName:name,createdAt:serverTimestamp()});
+  step='profile-write: users/'+user.uid;if(!old)await set(p,{email:user.email.toLowerCase(),displayName:name,createdAt:serverTimestamp()});
   else if(pendingName&&old.displayName!==name)await update(p,{displayName:name});
   pendingName='';
-  if(user.emailVerified){await user.getIdToken(true);await set(ref(db,B+'emailIndex/'+emailKey(user.email)),user.uid)}
+  if(user.emailVerified){await user.getIdToken(true);step='emailIndex-write: '+emailKey(user.email);await set(ref(db,B+'emailIndex/'+emailKey(user.email)),user.uid)}
   return (await get(p)).val();
 }
 
@@ -65,7 +65,7 @@ async function enter(user){
 onAuthStateChanged(auth,async user=>{
   me=user;
   if(!user){profile=null;show('auth');$('who').textContent='অতিথি';return}
-  try{await enter(user)}catch(e){say('authMsg','ডাটাবেস অনুমতি/রুলস সমস্যা: '+e.message)}
+  try{await enter(user)}catch(e){say('authMsg','ডাটাবেস অনুমতি/রুলস সমস্যা ['+step+']: '+e.message)}
 });
 
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{['people','groups'].forEach(x=>$(x).classList.toggle('hidden',x!==b.dataset.tab))});
@@ -109,10 +109,10 @@ $('groupText').onkeydown=e=>{if(e.key==='Enter')$('sendGroup').click()};
 
 async function loadGroups(){
   if(!me)return;const box=$('groupList');box.innerHTML='';
-  const ids=Object.keys((await get(ref(db,B+'userGroups/'+me.uid))).val()||{});
+  step='userGroups-read';const ids=Object.keys((await get(ref(db,B+'userGroups/'+me.uid))).val()||{});
   for(const id of ids){
     try{
-      const s=await get(ref(db,B+'groups/'+id));if(!s.exists())throw 0;
+      step='group-read';const s=await get(ref(db,B+'groups/'+id));if(!s.exists())throw 0;
       const g=s.val(),b=document.createElement('button');b.textContent=(g.name||'গ্রুপ');b.onclick=()=>openGroup(id,g);box.appendChild(b);
     }catch{try{await set(ref(db,B+'userGroups/'+me.uid+'/'+id),null)}catch{}}
   }
