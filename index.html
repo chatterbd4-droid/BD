@@ -76,6 +76,8 @@ const firebaseConfig={apiKey:'AIzaSyAUAz9Z8fewaN5nidFqs_apwbgnirR_5Ko',authDomai
 // কল সংযোগ না হলে এখানে TURN সার্ভার যোগ করুন, যেমন {urls:'turn:...',username:'...',credential:'...'}
 const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app);
+// টেস্টিংয়ের জন্য true: ইমেইল যাচাই লাগবে না। আসল ব্যবহারের আগে false করুন (আর কঠোর রুলস Publish করুন)।
+const SKIP_VERIFY=true;
 const B='bdChatter/',$=id=>document.getElementById(id);
 let step='',me=null,profile=null,pendingName='',chats={},activeId=null,active=null,msgs=[],readsMap={},members={},groupMeta={},typingUids=[],replyTo=null,peerPresence=null;
 let unsubs=[],listUnsub=null,typingTimer=null,typingOn=false,lastRead=0,nameCache={};
@@ -98,10 +100,10 @@ async function ensureProfile(user){
   else if(pendingName&&old.displayName!==name)await update(p,{displayName:name});
   await set(ref(db,B+'publicProfiles/'+user.uid),{displayName:name});
   pendingName='';
-  if(user.emailVerified){await user.getIdToken(true);step='emailIndex-write';await set(ref(db,B+'emailIndex/'+emailKey(user.email)),user.uid)}
+  if(user.emailVerified||SKIP_VERIFY){if(user.emailVerified)await user.getIdToken(true);step='emailIndex-write';await set(ref(db,B+'emailIndex/'+emailKey(user.email)),user.uid)}
   return (await get(p)).val();
 }
-$('signup').onclick=async()=>{try{pendingName=$('displayName').value.trim();const c=await createUserWithEmailAndPassword(auth,$('email').value.trim(),$('password').value);await sendEmailVerification(c.user)}catch(e){pendingName='';say('authMsg',e.message)}};
+$('signup').onclick=async()=>{try{pendingName=$('displayName').value.trim();const c=await createUserWithEmailAndPassword(auth,$('email').value.trim(),$('password').value);if(!SKIP_VERIFY)await sendEmailVerification(c.user)}catch(e){pendingName='';say('authMsg',e.message)}};
 $('login').onclick=async()=>{try{await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value)}catch(e){say('authMsg',e.message)}};
 $('logout').onclick=()=>signOut(auth);$('verifyLogout').onclick=()=>signOut(auth);
 $('resendBtn').onclick=async()=>{try{await sendEmailVerification(auth.currentUser);say('verifyMsg','যাচাই-লিংক আবার পাঠানো হয়েছে।')}catch(e){say('verifyMsg',e.message)}};
@@ -109,7 +111,7 @@ $('verifiedBtn').onclick=async()=>{try{await auth.currentUser.reload();if(!auth.
 async function enter(user){
   if(await blocked(user.uid)){await signOut(auth);say('authMsg','এই অ্যাকাউন্টটি নিষিদ্ধ।');return}
   profile=await ensureProfile(user);
-  if(!user.emailVerified){$('verifyEmail').textContent=user.email;say('verifyMsg','');showAuth('verify');return}
+  if(!user.emailVerified&&!SKIP_VERIFY){$('verifyEmail').textContent=user.email;say('verifyMsg','');showAuth('verify');return}
   $('who').textContent=profile.displayName;setAv($('meAv'),profile.displayName);
   $('authWrap').classList.add('hidden');$('app').classList.remove('hidden');
   startPresence();watchIncoming();watchChatList();
@@ -137,6 +139,7 @@ function watchChatList(){
     for(const [id,c] of Object.entries(chats)){
       if(c.lastSender&&c.lastSender!==me.uid&&c.lastAt&&c.lastAt>(prev[id]||0)&&Object.keys(prev).length&&(id!==activeId||document.hidden))notify(c)}
     lastSeenAt=Object.fromEntries(Object.entries(chats).map(([k,c])=>[k,c.lastAt||0]));
+    if(activeId&&chats[activeId])active=chats[activeId];
     renderList();
     if(activeId&&!chats[activeId])closeChat();
   },e=>say('authMsg','চ্যাট তালিকা: '+e.message));
